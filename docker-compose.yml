@@ -1,0 +1,9 @@
+services:
+  market-empire:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - market-empire-data:/data
+volumes:
+  market-empire-data:

@@ -1,0 +1,4 @@
+const test = require('node:test'); const assert = require('node:assert/strict'); const { STARTING_CAPITAL, createCompany, transact, advance, summary } = require('../src/domain');
+test('creates a company with virtual starting capital', () => { const c = createCompany('Acme'); assert.equal(c.cash, STARTING_CAPITAL); assert.equal(summary(c).pnl, 0); });
+test('buy, advance, sell and calculate P&L', () => { const c = createCompany('Acme', 'test'); transact(c, 'solar', 10); assert.equal(c.holdings.solar, 10); advance(c); transact(c, 'solar', -3); assert.equal(c.holdings.solar, 7); assert.equal(summary(c).day, 2); });
+test('rejects unsafe trades', () => { const c = createCompany('Acme'); assert.throws(() => transact(c, 'software', -1), /sell/); assert.throws(() => transact(c, 'nope', 1), /Unknown/); });
