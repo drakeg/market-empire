@@ -3,6 +3,8 @@ services:
     build: .
     ports:
       - "${PORT:-3000}:3000"
+    environment:
+      MUTATION_TOKEN: "${MUTATION_TOKEN:?Set MUTATION_TOKEN for LAN mutations}"
     volumes:
       - market-empire-data:/data
 volumes:
