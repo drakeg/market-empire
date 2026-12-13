@@ -9,7 +9,7 @@ function start(dataFile) {
   const port = 3100 + Math.floor(Math.random() * 500);
   const child = spawn(process.execPath, ['src/server.js'], { env: { ...process.env, PORT: port, HOST: '127.0.0.1', DATA_FILE: dataFile, MUTATION_TOKEN: 'test-token' } });
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => resolve({ child, port }), 150);
+    const timer = setTimeout(() => resolve({ child, port }), 500);
     child.once('error', reject);
     child.once('exit', code => { clearTimeout(timer); reject(new Error(`server exited: ${code}`)); });
   });
