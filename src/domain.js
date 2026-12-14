@@ -49,13 +49,14 @@ function marketFixture(day = 1) { return Object.fromEntries(Object.keys(ASSETS).
 function createTraderPolicy({ riskLimit = DEFAULT_RISK_LIMIT, tradeFraction = DEFAULT_TRADE_FRACTION } = {}) {
   if (!Number.isFinite(riskLimit) || riskLimit < 0 || riskLimit > 1) throw new Error('Risk limit must be between 0 and 1');
   if (!Number.isFinite(tradeFraction) || tradeFraction <= 0 || tradeFraction > 1) throw new Error('Trade fraction must be between 0 and 1');
-  return { riskLimit, decide({ company, market }) { const current = summary(company); const asset = Object.keys(market).filter(key => ASSETS[key].risk <= riskLimit).sort((a, b) => ASSETS[a].risk - ASSETS[b].risk)[0]; if (!asset) return { asset: null, quantity: 0, reason: 'risk-limit' }; const quantity = Math.floor(current.cash * tradeFraction / market[asset]); return quantity ? { asset, quantity, reason: 'buy-within-limit' } : { asset: null, quantity: 0, reason: 'insufficient-cycle-cash' }; } };
+  return { riskLimit, tradeFraction, decide({ company, market }) { const current = summary(company); const asset = Object.keys(market).filter(key => ASSETS[key].risk <= riskLimit).sort((a, b) => ASSETS[a].risk - ASSETS[b].risk)[0]; if (!asset) return { asset: null, quantity: 0, reason: 'risk-limit' }; const quantity = Math.floor(current.cash * tradeFraction / market[asset]); return quantity ? { asset, quantity, reason: 'buy-within-limit' } : { asset: null, quantity: 0, reason: 'insufficient-cycle-cash' }; } };
 }
 function runDecisionCycle(company, policy = createTraderPolicy()) {
   if (!policy || typeof policy.decide !== 'function') throw new Error('Policy must provide decide');
+  createTraderPolicy({ riskLimit: policy.riskLimit, tradeFraction: policy.tradeFraction });
   const before = summary(company); const market = marketFixture(company.day); const decision = policy.decide({ company, market });
   if (!decision || !Number.isInteger(decision.quantity)) throw new Error('Policy returned an invalid decision');
-  if (decision.quantity !== 0) { if (!ASSETS[decision.asset] || ASSETS[decision.asset].risk > policy.riskLimit) throw new Error('Policy exceeded risk limit'); if (decision.quantity * market[decision.asset] > before.cash * DEFAULT_TRADE_FRACTION) throw new Error('Policy exceeded trade limit'); transact(company, decision.asset, decision.quantity); }
+  if (decision.quantity !== 0) { if (!ASSETS[decision.asset] || ASSETS[decision.asset].risk > policy.riskLimit) throw new Error('Policy exceeded risk limit'); if (decision.quantity * market[decision.asset] > before.cash * (policy.tradeFraction ?? DEFAULT_TRADE_FRACTION)) throw new Error('Policy exceeded trade limit'); transact(company, decision.asset, decision.quantity); }
   const after = summary(company); return { day: company.day, market, decision, before, after, pnlImpact: after.pnl - before.pnl, riskImpact: after.risk - before.risk };
 }
 
