@@ -1,7 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createCompany, transact, advance, summary } = require('./domain');
+const { createCompany, transact, advance, summary, runDecisionCycle, createTraderPolicy } = require('./domain');
 const DATA = process.env.DATA_FILE || path.join(process.cwd(), 'data', 'company.json');
 const MAX_BODY_BYTES = 16 * 1024;
 const MUTATION_TOKEN = process.env.MUTATION_TOKEN;
@@ -19,6 +19,7 @@ const server = http.createServer(async (req, res) => {
     if (!company) return send(res, 409, { error: 'Create a company first' });
     if (req.method === 'POST' && req.url === '/api/trade') { if (!authorized(req)) return send(res, 401, { error: 'Mutation token required' }); const input = await body(req); transact(company, input.asset, input.quantity); save(company); return send(res, 200, summary(company)); }
     if (req.method === 'POST' && req.url === '/api/advance') { if (!authorized(req)) return send(res, 401, { error: 'Mutation token required' }); advance(company, Number((await body(req)).days || 1)); save(company); return send(res, 200, summary(company)); }
+    if (req.method === 'POST' && req.url === '/api/cycle') { if (!authorized(req)) return send(res, 401, { error: 'Mutation token required' }); const input = await body(req); const result = runDecisionCycle(company, createTraderPolicy(input)); save(company); return send(res, 200, result); }
     send(res, 404, { error: 'Not found' });
   } catch (error) { send(res, 400, { error: error.message }); }
 });
