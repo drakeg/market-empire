@@ -13,3 +13,7 @@ Create a company, receive virtual capital, buy/sell assets, advance simulated ti
 ## Sprint 2 — Objectives and market explanations
 
 Ready next sprint: add scenario objectives/progression and deterministic market-event explanations. Keep the simulation local-only, deterministic in tests, and compatible with existing save files.
+
+### Sprint 2 — Player trading controls
+
+Deterministic policy API merged; add player controls, configurable cash limits and regression tests. Genuine FinRL integration remains outstanding.
